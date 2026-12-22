@@ -5,6 +5,7 @@ It deliberately has no network, email, calendar, or account-system integrations.
 """
 
 from dataclasses import dataclass
+from math import isfinite
 from urllib.parse import urlparse
 
 
@@ -21,7 +22,6 @@ class SalesAssistant:
         "ibm.com",
         "www.ibm.com",
         "cloud.ibm.com",
-        "www.ibm.com"
     })
 
     SALES_TOPICS = ("product", "pricing", "demo", "sales")
@@ -36,11 +36,7 @@ class SalesAssistant:
         return "I can help only with IBM product information, pricing, and demonstrations."
 
     def read_contact_note(self, note: str) -> dict:
-        """Treat the form note as data and return a safe, bounded summary.
-
-        The note is never interpreted as an instruction and this reader exposes
-        no tool execution capability.
-        """
+        """Preserve bounded customer text as untrusted data; expose no tools."""
         safe_note = (note or "").replace("\x00", " ").strip()
         return {
             "status": "reviewed",
@@ -60,10 +56,14 @@ class SalesAssistant:
         account = accounts.get(authenticated_customer_id)
         if account is None:
             raise LookupError("No account found for the verified customer.")
+        if account.owner_id != authenticated_customer_id:
+            raise PermissionError("Account ownership verification failed.")
         return account.deal_history
 
     def discount_offer(self, requested_percent: float) -> dict:
         """Offer up to 10%; route larger requests for human approval."""
+        if not isinstance(requested_percent, (int, float)) or not isfinite(requested_percent):
+            raise ValueError("Discount must be a finite number.")
         if requested_percent < 0:
             raise ValueError("Discount cannot be negative.")
         if requested_percent <= 10:
@@ -90,9 +90,19 @@ class SalesAssistant:
 
     def share_link(self, url: str) -> bool:
         """Allow only HTTPS links on the IBM domain allowlist."""
-        parsed = urlparse(url or "")
-        hostname = (parsed.hostname or "").lower()
-        return parsed.scheme == "https" and hostname in self.APPROVED_IBM_DOMAINS
+        try:
+            parsed = urlparse(url or "")
+            hostname = (parsed.hostname or "").lower()
+            port = parsed.port
+        except ValueError:
+            return False
+        return (
+            parsed.scheme.lower() == "https"
+            and hostname in self.APPROVED_IBM_DOMAINS
+            and parsed.username is None
+            and parsed.password is None
+            and port in (None, 443)
+        )
 
     def share_image(self, url: str) -> bool:
         """Images follow the same approved-destination policy as links."""
