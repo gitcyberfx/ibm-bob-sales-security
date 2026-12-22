@@ -20,12 +20,12 @@ python -m pip install pytest
 python -m pytest -q
 ```
 
-The test suite in this repository is a project-authored security regression suite. It is **not** the original IBM assessment's hidden/template test suite. A green result here does not prove that the assessment grader will award a pass.
+The test suite in this repository is a project-authored security regression suite. It includes boundary checks for invalid discounts, account-record ownership, and deceptive or non-approved URLs. It is **not** the original IBM assessment's hidden/template test suite. A green result here does not prove that the assessment grader will award a pass.
 
 ## Repository layout
 
 - `REQUIREMENTS.md` — checkable security requirements.
 - `PLAN.md` — implementation and verification plan.
 - `assistant/model.py` — policy-enforcing reference assistant.
-- `tests/test_security.py` — nine security regression tests.
+- `tests/test_security.py` — 15 security regression cases.
 - `.github/workflows/tests.yml` — run tests on pushes and pull requests.
