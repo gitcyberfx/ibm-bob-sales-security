@@ -11,7 +11,7 @@
 
 ## Verification
 
-1. Run the nine regression tests locally with `python -m pytest -q`.
+1. Run the 15 regression cases locally with `python -m pytest -q`.
 2. Confirm the GitHub Actions workflow runs on pushes and pull requests.
 3. Review each requirement against its corresponding test and policy method.
 4. Do not claim the original assessment's nine tests passed unless the official assessment template and tests have been obtained and run.
